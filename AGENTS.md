@@ -12,6 +12,7 @@ proof, measure and report.
 | `AGENTS.md` | How to work. This file. |
 | [CONTEXT.md](CONTEXT.md) | The design: the description of the font, the idea and the numbered rules, with the values that the tools check in `toml` blocks. Runebender gives it to its agents. |
 | [STATUS.md](STATUS.md) | Progress, written by `make status` from the mark colors. |
+| [WORKLOG.md](WORKLOG.md) | The one record of work: short entries, newest first. |
 | `Makefile` | The daily commands. `make help` lists them. |
 | `sources/` | One UFO for each master, a designspace when there is more than one master, `sources/config.yaml` (the gftools builder recipe) and `sources/held-out-glyphs.toml` (cases of the drafting evaluation). A traced font has its specimen image in a `specimen` folder here. |
 | [documentation/google-fonts.md](documentation/google-fonts.md) | The release: facts, QA, package and the Add Font issue. |
@@ -181,11 +182,14 @@ not purple.
 
 ## What belongs in the repository
 
-The repository holds sources and the documents in the table above. It
-does not hold records of work.
+The repository holds sources and the documents in the table above.
 
-- Do not add worklogs, handoffs, receipts, reports, plans, audits or dated
-  documents. The Git history and commit messages are the record of work.
+- `WORKLOG.md` is the one record of work. Read it when you start. Add a
+  short entry when you stop: what changed and what is open. Put the newest
+  date first.
+- Do not add handoffs, receipts, reports, plans, audits or dated documents.
+  `WORKLOG.md` does not hold drafts or corrections: the draft commit and
+  the review commit are the record of a decision.
 - Do not add a document. Extend the one in the table that covers the subject.
   A fact is stated in one file only.
 - Generated output goes to `output/`, which Git ignores. A tracked file has at
