@@ -2,7 +2,7 @@
 
 Font Garden Template is the starting point of a Font.Garden font project: a
 font source repository in the Google Fonts layout, with the Font.Garden tools,
-QA and agent instructions. It holds a starter font with two glyphs.
+QA and agent instructions. The starter font contains .notdef, space and nonbreaking space.
 
 The guide of the system is at https://font.garden/docs.
 

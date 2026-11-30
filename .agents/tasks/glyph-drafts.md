@@ -37,7 +37,7 @@ of the green glyphs, and is ready for the designer to review.
    construction that no green glyph shows.
 3. Put new structural points on the 8-unit grid. Keep the 2-unit corrections
    of a donor where the donor geometry is copied.
-4. Commit each glyph separately, so that the Git history keeps each draft.
+4. If the designer asks for a commit, commit each glyph separately.
 
 ## Constraints
 

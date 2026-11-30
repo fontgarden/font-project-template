@@ -71,10 +71,8 @@ repository lists the chapter for each kind of change.
      the glyph. Make one step in each call, for example one stroke or one
      curve, so that each step shows on the canvas and is one undo step. Do
      not save: the designer saves the font or undoes the steps. After the save,
-     mark the glyph purple and commit it.
-   - If Runebender is not open, edit the GLIF files, mark the glyph purple,
-     and commit the draft before the designer edits it, so that the Git history
-     holds the draft and the correction.
+     mark the glyph purple.
+   - If Runebender is not open, edit the GLIF files and mark the glyph purple.
    - If the designer asks for a proposal, send it with `propose_edits`. Never
      write a `com.runebender.proposal.*` layer by hand: the editor cannot
      apply it.
@@ -198,4 +196,5 @@ The repository holds sources and the documents in the table above.
 - `fgtools check-repository` (in `make test`) fails when a tracked file has
   no place in the layout of Font.Garden projects, or when a document names a
   file or a `make` target that does not exist.
-- Commit messages are plain, with no agent credit or trailers.
+- Commit and push only when the designer asks. Commit messages are plain,
+  with no agent credit or trailers.
