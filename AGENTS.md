@@ -151,6 +151,9 @@ or a pinched counter, even when every check passes.
 
 ## Proofs
 
+- For family review, run `make proofs` after the source changes, then open
+  `output/proof/index.html`. Check Print and Full with and without the
+  grid. Keep the Print Proof generic. Use the existing review index.
 - Use the same em size, origin and baseline for every font in a comparison.
 - A proof is valid only for the sources it was built from. Do not reuse a
   proof after an edit. For a "before" state, build a known revision in a

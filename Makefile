@@ -3,7 +3,8 @@
 # Most targets run one command for fgtools (https://github.com/fontgarden/fgtools),
 # the shared tools of Font.Garden projects. `.venv/bin/fgtools --help` lists
 # every command, and `.venv/bin/fgtools <command> --help` lists its options.
-# A target has no logic of its own: to change what a target does, change fgtools.
+# Make handles build dependencies and project entry points. Shared font
+# operations live in fgtools.
 #
 # Each target has a comment above it: the first line is the command, and the
 # lines after it say what it does. A line `##@ Title` starts a section of
@@ -18,6 +19,7 @@ BASE = main
 # A target that says "Build, then" builds the fonts first. NO_BUILD=1 skips
 # the build and uses the fonts that are in fonts/: make test NO_BUILD=1
 BUILD = $(if $(NO_BUILD),,build)
+X_ANIMATIONS = $(wildcard documentation/media/x/animations/*.rs)
 
 ##@ Help
 
@@ -168,6 +170,13 @@ formats: ## List the names that FORMAT, CANVAS and PAGE take
 proof: $(BUILD) ## Build, then write the print proof to output/proof/proof.pdf, or its pages PAGE=...
 	$(FGTOOLS) media --proof $(PAGE)
 
+# make proofs
+# Open output/proof/index.html to review both PDFs, their grid editions and
+# any project animations already rendered into output/x/. PAGE selects the
+# detail pages of the Full Proof.
+proofs: $(BUILD) ## Render the Print and Full proofs, their grid editions and the review index
+	$(FGTOOLS) proofs $(PAGE)
+
 # make specimen
 # Builds, then writes the print specimen to output/specimen/. It is for a
 # reader: the formats of the marketing media on A4 pages.
@@ -184,8 +193,25 @@ specimen: $(BUILD) ## Build, then write the print specimen to output/specimen/, 
 #   make media FORMAT="words glyph"         some formats; `glyph` is the technical image
 #   make media FORMAT=weight-axis CANVAS=landscape    one format on one canvas
 #   make media LATTICE=1                    also each picture with the lattice drawn on it
-media: $(BUILD) ## Build, then render the images, carousels and videos into output/media/, or FORMAT=... CANVAS=...
-	$(FGTOOLS) media $(FORMAT) $(if $(CANVAS),--canvas $(CANVAS),) $(if $(LATTICE),--lattice,)
+# A family can supply DesignBot scripts for additional animations. Run them
+# with the unfiltered project media so the published index has their MP4s.
+media: $(BUILD) ## Render all marketing media, or filter with FORMAT=... CANVAS=...
+media-generic: $(BUILD) ## Render the shared Font.Garden layouts with this family's branding
+media-custom: $(BUILD) ## Render this family's own media layouts
+ifneq ($(X_ANIMATIONS),)
+media media-custom: $(if $(strip $(FORMAT)$(CANVAS)),,x-animation)
+endif
+media media-generic media-custom:
+	$(FGTOOLS) media $(if $(filter media-%,$@),--layouts $(patsubst media-%,%,$@)) $(FORMAT) $(if $(CANVAS),--canvas $(CANVAS),) $(if $(LATTICE),--lattice,)
+
+# make x-animation
+# Each optional DesignBot script renders its clips into output/x/.
+x-animation: $(if $(X_ANIMATIONS),$(BUILD)) ## Render this family's optional X animations
+ifneq ($(X_ANIMATIONS),)
+	@set -e; for script in documentation/media/x/animations/*.rs; do .venv/bin/designbot "$$script"; done
+else
+	@echo "This family has no X animation scripts."
+endif
 
 # make copy-format FORMAT=words
 # Copies a default format of fgtools into documentation/media/, to change it
@@ -199,7 +225,7 @@ copy-format: ## Copy a default format into documentation/media/ to change it: ma
 # Builds, then makes the proof, the specimen and the media, and collects them
 # into output/site/ with an index page. CI runs it on each push to main and
 # publishes output/site/ on GitHub Pages.
-site: proof specimen media ## Build, then make the proof, the specimen and the media, and collect them into output/site/
+site: proofs specimen media ## Build and collect the four proofs, specimen and media into output/site/
 	$(FGTOOLS) site
 
 # make proof-web
@@ -215,4 +241,4 @@ proof-web: $(BUILD) ## Build, then serve the font beside the fonts of reference-
 clean: ## Remove fonts/ and output/
 	rm -rf fonts output
 
-.PHONY: help setup venv customize build test test-google-fonts test-fontgarden status queue check-design check-changes render diff reference-fonts runebender formats proof specimen media copy-format site proof-web clean
+.PHONY: help setup venv customize build test test-google-fonts test-fontgarden status queue check-design check-changes render diff reference-fonts runebender formats proof proofs specimen media media-generic media-custom x-animation copy-format site proof-web clean

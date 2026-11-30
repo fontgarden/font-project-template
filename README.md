@@ -22,6 +22,9 @@ The guide of the system is at https://font.garden/docs.
    with the task in
    [.agents/tasks/specimen-intake.md](.agents/tasks/specimen-intake.md).
 
+For an existing font, follow the [existing-family update guide](https://font.garden/docs/start/#update-an-existing-family)
+to adopt the tools and proof commands while keeping the family's sources and settings.
+
 ## Start from a specimen image with an agent
 
 Give a coding agent (Claude Code, Codex or OMP) the image and this request:
@@ -51,10 +54,12 @@ a built font and a QA report. The designer then grades the drafts.
 | `make build` | Build the fonts into `fonts/` with fontc. |
 | `make test` | Build, then check the repository and check the fonts with Fontspector. |
 | `make formats` | List the formats, the canvases and the pages of the proof. `make proof PAGE="spacing kerning"`, `make specimen PAGE=words` and `make media FORMAT=videos` or `make media FORMAT=weight-axis CANVAS=landscape` make a part only. `make copy-format FORMAT=words` copies a default format into the project, to change it for this font. |
-| `make proof` | Build, then write the print proof to `output/proof/proof.pdf`. |
-| `make media` | Build, then render the marketing media into `output/media/`. |
+| `make proofs` | Render the Print and Full proofs, each with and without the grid. Open `output/proof/index.html` to review all four. |
+| `make proof` | Render the original single PDF to `output/proof/proof.pdf`. |
+| `make media` | Render the marketing media into `output/media/`. Use `make media-generic` for shared layouts or `make media-custom` for this family's layouts. |
+| `make x-animation` | Render a family's optional DesignBot animation scripts. The proof index picks up MP4s in `output/x/` the next time you run `make proofs`. |
 | `make specimen` | Build, then write the print specimen to `output/specimen/`. |
-| `make site` | Build, then make the proof, the specimen and the media, and collect them into `output/site/`. CI publishes this folder. |
+| `make site` | Collect the proof index, four PDFs, specimen and media into `output/site/`. CI publishes this folder. |
 | `make render GLYPHS="a n"` | Draw glyphs large for review, with the change since `main`. |
 | `make runebender` | Open the sources in Runebender. |
 | `make help` | All commands. |

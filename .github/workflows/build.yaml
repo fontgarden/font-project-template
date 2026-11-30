@@ -26,11 +26,34 @@ jobs:
             .venv/bin/designbot
             .venv/.crates.toml
             .venv/.crates2.json
+            ~/.designbot/cache
           key: designbot-build-${{ runner.os }}-${{ hashFiles('requirements.txt') }}
       - name: Install the fontconfig headers that DesignBot needs to compile
         run: sudo apt-get update && sudo apt-get install -y libfontconfig1-dev pkg-config
       - run: make setup
       - run: make test
+      - name: Build and check the four proof links
+        run: |
+          make proofs NO_BUILD=1
+          .venv/bin/python - <<'PYTHON'
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          class Links(HTMLParser):
+              def handle_starttag(self, tag, attrs):
+                  if tag == "a":
+                      links.add(dict(attrs).get("href"))
+
+          proof = Path("output/proof")
+          links = set()
+          Links().feed((proof / "index.html").read_text())
+          for name in ("print-proof", "full-proof"):
+              for grid in ("", "-grid"):
+                  path = proof / f"{name}{grid}.pdf"
+                  assert path.name in links, f"Missing link to {path.name}"
+                  with path.open("rb") as pdf:
+                      assert pdf.read(5) == b"%PDF-", f"Invalid PDF: {path}"
+          PYTHON
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -40,7 +63,7 @@ jobs:
             output/qa/
 
   publish:
-    # Render the print proof and the marketing media, and publish them on
+    # Render the proof suite, specimen and marketing media, and publish them on
     # GitHub Pages. No rendered file is tracked in Git.
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: build
