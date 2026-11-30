@@ -48,6 +48,12 @@ help: ## Print this list
 setup: ## Install the pinned Python and Rust tools of the project into .venv/
 	python3 -m venv .venv
 	$(PYTHON) -m pip install -r requirements.txt
+	# fgtools commits can share a package version. Verify the installed Git pin.
+	@pin="$$(sed -n '/^fgtools @ /p' requirements.txt)"; \
+	if ! $(PYTHON) -m pip freeze | grep -Fxq "$$pin"; then \
+		$(PYTHON) -m pip install --no-deps --force-reinstall "$$pin" && \
+		$(PYTHON) -m pip freeze | grep -Fx "$$pin"; \
+	fi
 	$(FGTOOLS) install-tools
 
 # make venv
