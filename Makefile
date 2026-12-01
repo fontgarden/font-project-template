@@ -232,13 +232,12 @@ x-animation: $(if $(X_ANIMATIONS),$(BUILD)) ## Render the family's X clips, or o
 	elif test -n "$$ANIMATION"; then printf 'Unknown X animation: %s\n' "$$ANIMATION" >&2; exit 2; \
 	else echo "This family has no X animation scripts."; fi
 
-# make copy-format FORMAT=words
-# Copies a default format of fgtools into documentation/media/, to change it
-# for this font only. A default format that is not copied gets each
-# improvement of fgtools.
-copy-format: ## Copy a default format into documentation/media/ to change it: make copy-format FORMAT=words
+# make copy-format FORMAT=002 AS=myface-001 keeps both layouts.
+# make copy-format FORMAT=words overrides words for this family.
+# Make defines AS as the system assembler. Use it only when the caller supplies AS= on the command line.
+copy-format: ## Copy a shared layout for the family, optionally under a new ID with AS=...
 	@test -n "$(FORMAT)" || { echo 'Name the format: make copy-format FORMAT=words' >&2; exit 2; }
-	$(FGTOOLS) media --copy $(FORMAT)
+	$(FGTOOLS) media --copy "$(FORMAT)" $(if $(and $(filter command,$(origin AS)),$(strip $(AS))),--as "$(AS)",)
 
 # make site packages the finished assets for review or GitHub Pages.
 site: index ## Package the existing index, proofs and media in output/site/

@@ -54,7 +54,7 @@ a built font and a QA report. The designer then grades the drafts.
 | `make build` | Build the fonts into `fonts/` with fontc. |
 | `make test` | Build, then check the repository and check the fonts with Fontspector. |
 | `make index` | Refresh `output/index.html` from the proofs, specimen, images and animations already on disk. |
-| `make formats` | List the formats, the canvases and the pages of the proof. `make proof PAGE="spacing kerning"`, `make specimen PAGE=words` and `make media FORMAT=videos` or `make media FORMAT=weight-axis CANVAS=landscape` make a part only. `make copy-format FORMAT=words` makes an intentional override. Use `.venv/bin/fgtools media --copy 002 --as myface-001` to keep both the shared study and a separate family version. |
+| `make formats` | List the formats, the canvases and the pages of the proof. `make proof PAGE="spacing kerning"`, `make specimen PAGE=words` and `make media FORMAT=videos` or `make media FORMAT=weight-axis CANVAS=landscape` make a part only. `make copy-format FORMAT=words` makes an intentional override. Use `make copy-format FORMAT=002 AS=myface-001` to keep both the shared study and a separate family version. |
 | `make proofs` | Render the Print and Full proofs, each with and without the grid. Open `output/index.html` to review all four. |
 | `make proof` | Render the original single PDF to `output/proof/proof.pdf`. |
 | `make media` | Render the marketing media into `output/media/`. Use `make media-generic` for shared layouts or `make media-custom` for this family's layouts. |
