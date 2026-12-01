@@ -161,6 +161,11 @@ runebender: ## Open the sources in Runebender
 # in output/, which Git ignores. The last line of each target is `Open:` and
 # the file to look at.
 
+# make index
+# Refresh the page from the files already in output/. No font or artwork is rendered.
+index: ## Refresh output/index.html from the existing proofs, specimen, images and animations
+	$(FGTOOLS) index
+
 # make formats
 # Lists the names that the targets below take: the formats of the media, the
 # canvases, and the pages of the proof and of the specimen.
@@ -175,13 +180,14 @@ formats: ## List the names that FORMAT, CANVAS and PAGE take
 # Some pages only: make proof PAGE="spacing kerning"
 proof: $(BUILD) ## Build, then write the print proof to output/proof/proof.pdf, or its pages PAGE=...
 	$(FGTOOLS) media --proof $(PAGE)
+	$(FGTOOLS) index
 
 # make proofs
-# Open output/proof/index.html to review both PDFs, their grid editions and
-# any project animations already rendered into output/x/. PAGE selects the
-# detail pages of the Full Proof.
+# Open output/index.html to review the four PDFs alongside existing media.
+# PAGE selects the detail pages of the Full Proof.
 proofs: $(BUILD) ## Render the Print and Full proofs, their grid editions and the review index
 	$(FGTOOLS) proofs $(PAGE)
+	$(FGTOOLS) index
 
 # make specimen
 # Builds, then writes the print specimen to output/specimen/. It is for a
@@ -189,10 +195,11 @@ proofs: $(BUILD) ## Render the Print and Full proofs, their grid editions and th
 # Some pages only: make specimen PAGE=words
 specimen: $(BUILD) ## Build, then write the print specimen to output/specimen/, or its pages PAGE=...
 	$(FGTOOLS) media --specimen $(PAGE)
+	$(FGTOOLS) index
 
 # make media
 # Builds, then renders the images, carousels and videos for the social
-# platforms into output/media/. The review page is output/media/index.html.
+# platforms into output/media/. The combined review page is output/index.html.
 # The brand of this font is documentation/media/brand.toml.
 # A part only:
 #   make media FORMAT=videos                one kind: images, carousels or videos
@@ -209,15 +216,21 @@ media media-custom: $(if $(strip $(FORMAT)$(CANVAS)),,x-animation)
 endif
 media media-generic media-custom:
 	$(FGTOOLS) media $(if $(filter media-%,$@),--layouts $(patsubst media-%,%,$@)) $(FORMAT) $(if $(CANVAS),--canvas $(CANVAS),) $(if $(LATTICE),--lattice,)
+	$(FGTOOLS) index
 
-# make x-animation
-# Each optional DesignBot script renders its clips into output/x/.
-x-animation: $(if $(X_ANIMATIONS),$(BUILD)) ## Render this family's optional X animations
-ifneq ($(X_ANIMATIONS),)
-	@set -e; for script in documentation/media/x/animations/*.rs; do .venv/bin/designbot "$$script"; done
-else
-	@echo "This family has no X animation scripts."
-endif
+# make x-animation ANIMATION=weight-axis
+# Each optional DesignBot script renders its clips into output/x/. With no name, run every script.
+x-animation: $(if $(X_ANIMATIONS),$(BUILD)) ## Render the family's X clips, or one script with ANIMATION=name
+	@set -e; rendered=; \
+	for script in documentation/media/x/animations/*.rs; do \
+		test -f "$$script" || continue; \
+		name=$${script##*/}; \
+		if test -n "$$ANIMATION" && test "$${name%.rs}" != "$$ANIMATION"; then continue; fi; \
+		.venv/bin/designbot "$$script"; rendered=1; \
+	done; \
+	if test -n "$$rendered"; then $(FGTOOLS) index; \
+	elif test -n "$$ANIMATION"; then printf 'Unknown X animation: %s\n' "$$ANIMATION" >&2; exit 2; \
+	else echo "This family has no X animation scripts."; fi
 
 # make copy-format FORMAT=words
 # Copies a default format of fgtools into documentation/media/, to change it
@@ -247,4 +260,4 @@ proof-web: $(BUILD) ## Build, then serve the font beside the fonts of reference-
 clean: ## Remove fonts/ and output/
 	rm -rf fonts output
 
-.PHONY: help setup venv customize build test test-google-fonts test-fontgarden status queue check-design check-changes render diff reference-fonts runebender formats proof proofs specimen media media-generic media-custom x-animation copy-format site proof-web clean
+.PHONY: help setup venv customize build test test-google-fonts test-fontgarden status queue check-design check-changes render diff reference-fonts runebender index formats proof proofs specimen media media-generic media-custom x-animation copy-format site proof-web clean

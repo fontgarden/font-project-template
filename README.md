@@ -53,16 +53,19 @@ a built font and a QA report. The designer then grades the drafts.
 | `make setup` | Create `.venv` and install the requirements and the pinned tools. |
 | `make build` | Build the fonts into `fonts/` with fontc. |
 | `make test` | Build, then check the repository and check the fonts with Fontspector. |
+| `make index` | Refresh `output/index.html` from the proofs, specimen, images and animations already on disk. |
 | `make formats` | List the formats, the canvases and the pages of the proof. `make proof PAGE="spacing kerning"`, `make specimen PAGE=words` and `make media FORMAT=videos` or `make media FORMAT=weight-axis CANVAS=landscape` make a part only. `make copy-format FORMAT=words` copies a default format into the project, to change it for this font. |
-| `make proofs` | Render the Print and Full proofs, each with and without the grid. Open `output/proof/index.html` to review all four. |
+| `make proofs` | Render the Print and Full proofs, each with and without the grid. Open `output/index.html` to review all four. |
 | `make proof` | Render the original single PDF to `output/proof/proof.pdf`. |
 | `make media` | Render the marketing media into `output/media/`. Use `make media-generic` for shared layouts or `make media-custom` for this family's layouts. |
-| `make x-animation` | Render a family's optional DesignBot animation scripts. The proof index picks up MP4s in `output/x/` the next time you run `make proofs`. |
+| `make x-animation` | Render a family's optional DesignBot animation scripts. Set `ANIMATION=name` to run one script by filename without the `.rs` suffix. The index lists the finished MP4s from `output/x/`. |
 | `make specimen` | Build, then write the print specimen to `output/specimen/`. |
-| `make site` | Collect the proof index, four PDFs, specimen and media into `output/site/`. CI publishes this folder. |
+| `make site` | Render the proofs, specimen and media, then package the combined index and its files in `output/site/` for Pages. |
 | `make render GLYPHS="a n"` | Draw glyphs large for review, with the change since `main`. |
 | `make runebender` | Open the sources in Runebender. |
 | `make help` | All commands. |
+
+After building fonts, use `make media NO_BUILD=1 FORMAT=weight-axis CANVAS=portrait` to update just the portrait animation. The render targets refresh the same index. Family-owned proof pages and their assets can be listed in `documentation/media/brand.toml`. See the [proof and media guide](https://font.garden/docs/media/).
 
 The CI renders the proof and the media on each push to `main` and publishes
 them on GitHub Pages. Turn Pages on once: Settings, Pages, Source "GitHub

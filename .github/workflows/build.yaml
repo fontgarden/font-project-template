@@ -32,25 +32,29 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y libfontconfig1-dev pkg-config
       - run: make setup
       - run: make test
-      - name: Build and check the four proof links
+      - name: Build the proofs and check the combined review index
         run: |
           make proofs NO_BUILD=1
           .venv/bin/python - <<'PYTHON'
           from html.parser import HTMLParser
           from pathlib import Path
+          from urllib.parse import unquote
+
+          from fgtools import project, review_index
 
           class Links(HTMLParser):
               def handle_starttag(self, tag, attrs):
                   if tag == "a":
-                      links.add(dict(attrs).get("href"))
+                      links.add(unquote(dict(attrs).get("href", "")))
 
-          proof = Path("output/proof")
+          root = Path("output")
+          standard_dir, _ = review_index.configuration(project.load())
           links = set()
-          Links().feed((proof / "index.html").read_text())
+          Links().feed((root / "index.html").read_text())
           for name in ("print-proof", "full-proof"):
               for grid in ("", "-grid"):
-                  path = proof / f"{name}{grid}.pdf"
-                  assert path.name in links, f"Missing link to {path.name}"
+                  path = root / standard_dir / f"{name}{grid}.pdf"
+                  assert path.relative_to(root).as_posix() in links, f"Missing link to {path}"
                   with path.open("rb") as pdf:
                       assert pdf.read(5) == b"%PDF-", f"Invalid PDF: {path}"
           PYTHON
