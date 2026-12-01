@@ -240,12 +240,13 @@ copy-format: ## Copy a default format into documentation/media/ to change it: ma
 	@test -n "$(FORMAT)" || { echo 'Name the format: make copy-format FORMAT=words' >&2; exit 2; }
 	$(FGTOOLS) media --copy $(FORMAT)
 
-# make site
-# Builds, then makes the proof, the specimen and the media, and collects them
-# into output/site/ with an index page. CI runs it on each push to main and
-# publishes output/site/ on GitHub Pages.
-site: proofs specimen media ## Build and collect the four proofs, specimen and media into output/site/
+# make site packages the finished assets for review or GitHub Pages.
+site: index ## Package the existing index, proofs and media in output/site/
 	$(FGTOOLS) site
+
+# make release-site rebuilds all the collections before packaging.
+release-site: proofs specimen media ## Render the complete set, then package it for release
+	$(MAKE) site
 
 # make proof-web
 # Builds, then serves this font beside the fonts of reference-fonts/ in a
@@ -260,4 +261,4 @@ proof-web: $(BUILD) ## Build, then serve the font beside the fonts of reference-
 clean: ## Remove fonts/ and output/
 	rm -rf fonts output
 
-.PHONY: help setup venv customize build test test-google-fonts test-fontgarden status queue check-design check-changes render diff reference-fonts runebender index formats proof proofs specimen media media-generic media-custom x-animation copy-format site proof-web clean
+.PHONY: help setup venv customize build test test-google-fonts test-fontgarden status queue check-design check-changes render diff reference-fonts runebender index formats proof proofs specimen media media-generic media-custom x-animation copy-format site release-site proof-web clean
